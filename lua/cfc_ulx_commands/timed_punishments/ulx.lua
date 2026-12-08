@@ -42,8 +42,13 @@ return function( logger )
     --   silent:
     --     Whether the logs for the action should print to only admins
 
-    return function( name, action, inverseAction, category, help, silent )
+    --   allowPermanent:
+    --     Set false to require a duration of at least one minute (defaults to true).
+
+    return function( name, action, inverseAction, category, help, silent, allowPermanent )
         if silent == nil then silent = false end
+        local minimumMinutes = allowPermanent == false and 1 or 0
+        local minutesHint = allowPermanent == false and "minutes, minimum 1" or "minutes, 0 for perma"
 
         CFCUlxCommands[name] = CFCUlxCommands[name] or {}
         local cmd = CFCUlxCommands[name]
@@ -86,7 +91,7 @@ return function( logger )
 
             local ulxCommand = ulx.command( category, consoleCommand, cmd[name], chatCommand )
             ulxCommand:addParam{ type = ULib.cmds.PlayersArg }
-            ulxCommand:addParam{ type = ULib.cmds.NumArg, hint = "minutes, 0 for perma", ULib.cmds.allowTimeString, ULib.cmds.optional, min = 0, default = 15 }
+            ulxCommand:addParam{ type = ULib.cmds.NumArg, hint = minutesHint, ULib.cmds.allowTimeString, ULib.cmds.optional, min = minimumMinutes, default = 15 }
             ulxCommand:addParam{ type = ULib.cmds.StringArg, hint = "reason", ULib.cmds.optional, default = "No reason specified" }
             ulxCommand:addParam{ type = ULib.cmds.BoolArg, invisible = true }
             ulxCommand:defaultAccess( ULib.ACCESS_ADMIN )
@@ -133,7 +138,7 @@ return function( logger )
 
             local ulxCommand = ulx.command( category, consoleCommand, cmd[nameID], chatCommand )
             ulxCommand:addParam{ type = ULib.cmds.StringArg, hint = "steamid" }
-            ulxCommand:addParam{ type = ULib.cmds.NumArg, hint = "minutes, 0 for perma", ULib.cmds.allowTimeString, ULib.cmds.optional, min = 0, default = 15 }
+            ulxCommand:addParam{ type = ULib.cmds.NumArg, hint = minutesHint, ULib.cmds.allowTimeString, ULib.cmds.optional, min = minimumMinutes, default = 15 }
             ulxCommand:addParam{ type = ULib.cmds.StringArg, hint = "reason", ULib.cmds.optional, default = "No reason specified" }
             ulxCommand:addParam{ type = ULib.cmds.BoolArg, invisible = true }
             ulxCommand:defaultAccess( ULib.ACCESS_ADMIN )

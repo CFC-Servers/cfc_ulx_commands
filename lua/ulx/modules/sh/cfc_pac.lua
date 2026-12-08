@@ -1,5 +1,7 @@
+if not pac or not pace then return end
+
 local CATEGORY_NAME = "Utility"
-local PUNISHMENT = "timepacban"
+local PUNISHMENT = "timedpacban"
 local BLOCK_MESSAGE = "CFC_ULXCommands_BlockPAC"
 local IGNORE_ID = "CFC_ULXCommands_PersonalBlock"
 
@@ -62,7 +64,19 @@ if SERVER then
         end
     end
 
-    hook.Add( "pac_CanWearParts", "CFC_ULXCommands_PACRestriction", checkRestriction )
+    hook.Add( "pac_CanWearParts", "CFC_ULXCommands_PACRestriction", function( ply )
+        local allowed, reason = checkRestriction( ply )
+        if allowed ~= false then return end
+
+        -- One outfit can submit several parts, so avoid repeating the alert for each part.
+        local now = CurTime()
+        if now >= ( ply.cfcPacBanNextAlert or 0 ) then
+            ply.cfcPacBanNextAlert = now + 3
+            ply:ChatPrint( "[PAC] " .. reason )
+        end
+
+        return false, reason
+    end )
     hook.Add( "PACMutateEntity", "CFC_ULXCommands_PACRestriction", checkRestriction )
     hook.Add( "PrePACConfigApply", "CFC_ULXCommands_PACRestriction", function( ply, data )
         -- Allow removal messages, including ClearOutfit, while restricted.
@@ -110,35 +124,12 @@ block:defaultAccess( ULib.ACCESS_ALL )
 block:help( "Hide a player's PAC only on your client until they disconnect." )
 block:setOpposite( "ulx unblockpac", { _, _, true }, "!unblockpac" )
 
-function cmd.ban( callingPly, targetPlys, shouldUndo )
-    local issuer = IsValid( callingPly ) and callingPly:SteamID64() or "Console"
-
-    for _, ply in ipairs( targetPlys ) do
-        if shouldUndo then
-            TimedPunishments.Unpunish( ply:SteamID64(), PUNISHMENT )
-        else
-            TimedPunishments.Punish( ply:SteamID64(), PUNISHMENT, -1, issuer, "PAC restriction" )
-        end
-    end
-
-    if shouldUndo then
-        ulx.fancyLogAdmin( callingPly, "#A removed #T's PAC restriction", targetPlys )
-    else
-        ulx.fancyLogAdmin( callingPly, "#A permanently restricted #T from wearing PAC outfits", targetPlys )
-    end
-end
-
-local ban = ulx.command( CATEGORY_NAME, "ulx pacban", cmd.ban, "!pacban" )
-ban:addParam{ type = ULib.cmds.PlayersArg }
-ban:addParam{ type = ULib.cmds.BoolArg, invisible = true }
-ban:defaultAccess( ULib.ACCESS_ADMIN )
-ban:help( "Restrict the targets from wearing PAC outfits across sessions until unbanned." )
-ban:setOpposite( "ulx unpacban", { _, _, true }, "!unpacban" )
-
 TimedPunishments.MakeULXCommands(
     PUNISHMENT,
     "restricted ## from wearing PAC outfits",
     "removed ##'s PAC restriction",
     CATEGORY_NAME,
-    "Restrict PAC usage across sessions for a number of minutes (0 for permanent)."
+    "Restrict PAC usage across sessions for a number of minutes (minimum 1).",
+    false,
+    false
 )
