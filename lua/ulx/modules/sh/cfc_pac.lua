@@ -1,5 +1,3 @@
-if not pac or not pace then return end
-
 local CATEGORY_NAME = "Utility"
 local PUNISHMENT = "timedpacban"
 local BLOCK_MESSAGE = "CFC_ULXCommands_BlockPAC"
