@@ -49,7 +49,7 @@ if SERVER then
     local function checkRestriction( ply )
         if not IsValid( ply ) or not ply:IsPlayer() then return end
 
-        -- PAC can arrive before PlayerFullLoad restores timed punishments.
+        -- PAC can arrive before PlayerFullLoad restores timed punishments
         if ply.cfcPacBanned == nil then
             local punishments = TimedPunishments.Data:getActivePunishments( ply:SteamID64() )
             if not punishments then return false, "Unable to load PAC restrictions." end
@@ -66,7 +66,7 @@ if SERVER then
         local allowed, reason = checkRestriction( ply )
         if allowed ~= false then return end
 
-        -- One outfit can submit several parts, so avoid repeating the alert for each part.
+        -- One outfit can submit several parts, so avoid repeating the alert for each part
         local now = CurTime()
         if now >= ( ply.cfcPacBanNextAlert or 0 ) then
             ply.cfcPacBanNextAlert = now + 3
@@ -77,7 +77,7 @@ if SERVER then
     end )
     hook.Add( "PACMutateEntity", "CFC_ULXCommands_PACRestriction", checkRestriction )
     hook.Add( "PrePACConfigApply", "CFC_ULXCommands_PACRestriction", function( ply, data )
-        -- Allow removal messages, including ClearOutfit, while restricted.
+        -- Allow removal messages, including ClearOutfit, while restricted
         if not istable( data.part ) then return end
 
         return checkRestriction( ply )
