@@ -127,7 +127,5 @@ TimedPunishments.MakeULXCommands(
     "restricted ## from wearing PAC outfits",
     "removed ##'s PAC restriction",
     CATEGORY_NAME,
-    "Restrict PAC usage across sessions for a number of minutes (minimum 1).",
-    false,
-    false
+    "Restrict PAC usage for a number of minutes (0 for permanent)."
 )
