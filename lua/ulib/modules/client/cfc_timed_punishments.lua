@@ -16,7 +16,9 @@ local function alert()
     for name, expiration in pairs( punishments ) do
         local timeLeft = expiration - os.time()
 
-        if timeLeft <= 0 then
+        if expiration < 0 then
+            chat.AddText( "  ", RED, name, WHITE, " ", BLUE, "permanently" )
+        elseif timeLeft <= 0 then
             punishments[name] = nil
         else
             local timeLeftStr = ULib.secondsToStringTime( timeLeft )
