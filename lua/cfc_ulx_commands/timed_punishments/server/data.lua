@@ -15,13 +15,19 @@ local function query( query, ... )
     end
 
     query = string.format( query, unpack( args ) )
-    return sql.Query( query )
+
+    local result = sql.Query( query )
+    if result == false then
+        ErrorNoHaltWithStack( "TimedPunishments SQL error: " .. tostring( sql.LastError() ) .. "\nQuery: " .. query )
+    end
+
+    return result
 end
 
 local function formatPunishments( result )
     local punishments = {}
     if result == nil then return punishments end
-    if result == false then return ErrorNoHaltWithStack( "Query failed when retrieving punishments!" ) end
+    if result == false then return nil end -- Already logged by query()
 
     for _, p in ipairs( result ) do
         punishments[p.punishment] = tonumber( p.expiration )
@@ -118,9 +124,7 @@ function Data:getActivePunishments( steamID64 )
         WHERE
             steamid64 = %s
         AND
-            expiration > 0
-        AND
-            expiration > %u
+            ( expiration < 0 OR expiration > %u )
     ]], steamID64, now )
 
     return formatPunishments( result )
