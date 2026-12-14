@@ -28,7 +28,7 @@ if SERVER then
         local expiration = punishments[PUNISHMENT]
         if not expiration then return end
 
-        if expiration > 0 and expiration > os.time() then
+        if expiration < 0 or expiration > os.time() then
             return "##VAC_ConnectionRefusedDetail"
         end
     end )
